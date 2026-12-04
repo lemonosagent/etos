@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>应用管理 · ETOS</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0d1211;
+  --card:#151d1a;
+  --input:#1c2622;
+  --line:#2b3a33;
+  --fg:#edf4ef;
+  --muted:#9ab0a4;
+  --accent:#9ef0c0;
+  --accent-fg:#0d2116;
+  --danger:#ff7b72;
+  --ok:#7ee787;
+  font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  background:var(--bg);
+  color:var(--fg);
+}
+*{box-sizing:border-box}
+body{max-width:40rem;margin:0 auto;padding:2rem 1rem 3rem}
+h1{font-size:1.65rem;margin:0 0 .35rem;letter-spacing:.2px}
+.subtitle{color:var(--muted);font-size:.9rem;margin:0 0 1.25rem}
+h2{font-size:1.1rem;color:var(--accent);margin:0 0 1rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.25rem 1.3rem;margin-bottom:1.15rem}
+.field{margin-bottom:1.15rem}
+.field:last-child{margin-bottom:0}
+.field-head{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.42rem}
+.field-label{font-weight:600;font-size:.94rem;color:var(--fg)}
+.badge{font-size:.75rem;padding:.12rem .55rem;border-radius:999px;background:#223029;color:var(--muted);white-space:nowrap}
+.badge.ok{background:rgba(126,231,135,.15);color:var(--ok)}
+.badge.err{background:rgba(255,123,114,.15);color:var(--danger)}
+input,select{
+  display:block;
+  width:100%;
+  font:inherit;
+  background:var(--input);
+  color:var(--fg);
+  border:1px solid #41554b;
+  border-radius:10px;
+  padding:.62rem .85rem;
+  outline:none;
+  transition:border-color .15s;
+}
+input:focus{border-color:var(--accent)}
+input::placeholder{color:#6f857a}
+.hint{display:block;font-size:.8rem;color:var(--muted);margin-top:.38rem}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.45rem}
+.chip{
+  font-size:.78rem;
+  padding:.22rem .6rem;
+  border-radius:8px;
+  border:1px solid var(--line);
+  background:#1c2622;
+  color:var(--muted);
+  cursor:pointer;
+}
+.chip:hover{border-color:var(--accent);color:var(--fg)}
+.actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.65rem;align-items:center}
+button{
+  font:inherit;
+  font-size:.9rem;
+  font-weight:600;
+  border:0;
+  border-radius:10px;
+  padding:.54rem 1rem;
+  background:var(--accent);
+  color:var(--accent-fg);
+  cursor:pointer;
+  transition:opacity .15s,transform .05s;
+}
+button:hover:not(:disabled){opacity:.9}
+button:active:not(:disabled){transform:scale(.98)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.secondary{background:#293630;color:var(--fg)}
+button.danger{background:rgba(255,123,114,.14);color:var(--danger);border:1px solid rgba(255,123,114,.3)}
+.status-box{
+  margin-top:.75rem;
+  padding:.65rem .85rem;
+  border-radius:10px;
+  font-size:.88rem;
+  background:#1c2622;
+  border:1px solid var(--line);
+  color:var(--muted);
+}
+.status-box.ok{background:rgba(126,231,135,.1);border-color:rgba(126,231,135,.35);color:var(--ok)}
+.status-box.err{background:rgba(255,123,114,.1);border-color:rgba(255,123,114,.35);color:var(--danger)}
+#message{min-height:1.4rem;margin:0 0 1rem;font-size:.92rem;color:var(--accent)}
+#message.err{color:var(--danger)}
+.pair-row{display:flex;gap:.65rem;margin-top:.45rem}
+.pair-row input{flex:1}
+.relay-inputs{display:grid;grid-template-columns:minmax(0,1fr) 6.25rem;gap:.65rem}
+.relay-inputs input{margin-top:.3rem}
+@media(max-width:23rem){.relay-inputs{grid-template-columns:1fr}}
+.divider{height:1px;background:var(--line);margin:1rem 0}
+fieldset{margin:0;padding:0;border:0;min-width:0}
+.replace{display:flex;align-items:center;gap:.5rem;width:fit-content;margin:.75rem 0}
+.replace input{width:auto;margin:0;accent-color:var(--accent)}
+.installed{margin:0;padding:0;list-style:none}
+.installed li{display:flex;justify-content:space-between;gap:.75rem;padding:.45rem 0;overflow-wrap:anywhere}
+.installed li+li{border-top:1px solid var(--line)}
+.app-version{color:var(--muted);white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+  <h1>应用管理</h1>
+  <p class="subtitle">在同一局域网内安装和配置手表应用</p>
+  <form id="pair" class="card">
+    <div class="field">
+      <div class="field-head"><span class="field-label">手表配对码（4 位数字）</span></div>
+      <div class="pair-row">
+        <input id="code" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="请输入手表屏幕显示的 4 位配对码" required autocomplete="off">
+        <button type="submit">连接</button>
+      </div>
+    </div>
+  </form>
+  <p role="status" id="message"></p>
+  <div id="management" hidden>
+    <section class="card">
+      <h2>安装应用</h2>
+      <form id="install-form">
+        <fieldset id="install-fields">
+          <div class="field">
+            <label class="field-label" for="app-file">应用文件</label>
+            <input id="app-file" type="file" accept=".bpk,.lua" required>
+            <span class="hint">支持 .bpk 应用包与单文件 ETOS Lua 脚本，安装包最大 512 KiB。需要资源、服务声明或配置项时，请上传 .bpk。</span>
+          </div>
+          <fieldset id="lua-fields" hidden disabled>
+            <div class="field">
+              <label class="field-label" for="lua-name">应用名称</label>
+              <input id="lua-name" maxlength="64" required>
+            </div>
+            <div class="field">
+              <label class="field-label" for="lua-id">应用 ID</label>
+              <input id="lua-id" maxlength="40" pattern="[a-z][a-z0-9_\-]*([.][a-z][a-z0-9_\-]*)+" placeholder="watch.user.my_app" spellcheck="false" required>
+              <span class="hint">升级时沿用相同 ID</span>
+            </div>
+            <div class="field">
+              <label class="field-label" for="lua-version">版本</label>
+              <input id="lua-version" maxlength="32" pattern="[0-9]+[.][0-9]+[.][0-9]+" value="1.0.0" required>
+            </div>
+          </fieldset>
+          <label class="replace"><input id="replace-app" type="checkbox">替换同 ID 的应用</label>
+          <button type="submit">安装到手表</button>
+        </fieldset>
+        <div id="install-status" class="status-box" role="status" hidden></div>
+      </form>
+    </section>
+    <section class="card">
+      <h2>已安装应用</h2>
+      <ul id="installed" class="installed"></ul>
+    </section>
+    <h2>应用配置</h2>
+    <div id="apps"></div>
+  </div>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const message = el('message');
+const apps = el('apps');
+let code = '';
+
+function setMsg(text, isErr = false) {
+  message.textContent = text || '';
+  message.className = isErr ? 'err' : '';
+}
+
+async function apiFetch(url, payload, headers = {}) {
+  const options = { method: payload ? 'POST' : 'GET', cache: 'no-store', headers: { 'X-Watch-Code': code } };
+  if (payload) {
+    const binary = payload instanceof Blob;
+    options.headers['Content-Type'] = binary ? 'application/octet-stream' : 'application/json';
+    Object.assign(options.headers, headers);
+    options.body = binary ? payload : JSON.stringify(payload);
+  }
+  const r = await fetch(url, options);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    if (r.status === 403) {
+      code = '';
+      el('management').hidden = true;
+      el('pair').hidden = false;
+      setMsg(data.error || '请重新输入配对码', true);
+    }
+    throw Error(data.error || '请求失败');
+  }
+  return data;
+}
+
+function node(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined && text !== null) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+
+const maxPackageBytes = 512 * 1024;
+const appFile = el('app-file');
+const luaFields = el('lua-fields');
+const luaId = el('lua-id');
+const installStatus = el('install-status');
+
+function showInstallStatus(text, state = '') {
+  installStatus.hidden = !text;
+  installStatus.textContent = text;
+  installStatus.className = 'status-box' + (state ? ' ' + state : '');
+}
+
+appFile.onchange = () => {
+  const file = appFile.files[0];
+  const isLua = !!file && /\.lua$/i.test(file.name);
+  luaFields.hidden = !isLua;
+  luaFields.disabled = !isLua;
+  el('replace-app').checked = false;
+  showInstallStatus('');
+  if (isLua) {
+    const stem = file.name.slice(0, -4);
+    const identifier = stem.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+    el('lua-name').value = stem.slice(0, 64);
+    luaId.value = identifier ? ('watch.user.app_' + identifier).slice(0, luaId.maxLength) : '';
+    el('lua-version').value = '1.0.0';
+  }
+};
+
+function crc32(bytes) {
+  let crc = 0xffffffff;
+  for (const byte of bytes) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit++) {
+      crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+    }
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+// The runtime installs the same ZIP layout for browser-generated and uploaded BPKs.
+async function buildLuaPackage(file, id, name, version) {
+  const encoder = new TextEncoder();
+  const manifest = {
+    package: { id, name: { 'zh-CN': name, en: name }, version, systems: ['core'] },
+    runtime: { type: 'Lua', entry: 'app/app.lua', resource_dir: 'res' }
+  };
+  const files = [
+    ['manifest.json', encoder.encode(JSON.stringify(manifest))],
+    ['app/app.lua', new Uint8Array(await file.arrayBuffer())],
+    ['res/profile.json', encoder.encode('{}')]
+  ];
+  const local = [];
+  const central = [];
+  let offset = 0;
+  let directorySize = 0;
+  for (const [path, bytes] of files) {
+    const pathBytes = encoder.encode(path);
+    const crc = crc32(bytes);
+    const header = new DataView(new ArrayBuffer(30));
+    header.setUint32(0, 0x04034b50, true);
+    header.setUint16(4, 20, true);
+    header.setUint16(12, 0x21, true);
+    header.setUint32(14, crc, true);
+    header.setUint32(18, bytes.length, true);
+    header.setUint32(22, bytes.length, true);
+    header.setUint16(26, pathBytes.length, true);
+    local.push(header.buffer, pathBytes, bytes);
+
+    const record = new DataView(new ArrayBuffer(46));
+    record.setUint32(0, 0x02014b50, true);
+    record.setUint16(4, 20, true);
+    record.setUint16(6, 20, true);
+    record.setUint16(14, 0x21, true);
+    record.setUint32(16, crc, true);
+    record.setUint32(20, bytes.length, true);
+    record.setUint32(24, bytes.length, true);
+    record.setUint16(28, pathBytes.length, true);
+    record.setUint32(42, offset, true);
+    central.push(record.buffer, pathBytes);
+    offset += header.byteLength + pathBytes.length + bytes.length;
+    directorySize += record.byteLength + pathBytes.length;
+  }
+  const footer = new DataView(new ArrayBuffer(22));
+  footer.setUint32(0, 0x06054b50, true);
+  footer.setUint16(8, files.length, true);
+  footer.setUint16(10, files.length, true);
+  footer.setUint32(12, directorySize, true);
+  footer.setUint32(16, offset, true);
+  return new Blob([...local, ...central, footer.buffer], { type: 'application/octet-stream' });
+}
+
+el('install-form').onsubmit = async e => {
+  e.preventDefault();
+  const file = appFile.files[0];
+  if (!file) return;
+  el('install-fields').disabled = true;
+  let installed = false;
+  try {
+    if (!file.size || file.size > maxPackageBytes) throw Error('文件为空或超过 512 KiB');
+    let pack = file;
+    if (/\.lua$/i.test(file.name)) {
+      const name = el('lua-name').value.trim();
+      if (!name) throw Error('请输入应用名称');
+      pack = await buildLuaPackage(file, luaId.value, name, el('lua-version').value);
+    } else if (!/\.bpk$/i.test(file.name)) {
+      throw Error('请选择 .bpk 或 .lua 文件');
+    }
+    if (pack.size > maxPackageBytes) throw Error('打包后超过 512 KiB');
+    showInstallStatus('正在上传…');
+    let result = await apiFetch('/api/install', pack, { 'X-Replace-App': el('replace-app').checked ? '1' : '0' });
+    const id = result.id;
+    const deadline = Date.now() + 90000;
+    while (result.pending && Date.now() < deadline) {
+      showInstallStatus('手表正在安装…');
+      await new Promise(resolve => setTimeout(resolve, 700));
+      result = await apiFetch('/api/install?id=' + encodeURIComponent(id));
+    }
+    if (result.pending) throw Error('手表仍在处理，请稍后查看已安装应用');
+    installed = true;
+    const name = result.app ? '「' + result.app.name + '」' : '应用';
+    showInstallStatus(name + '安装成功，可从手表应用列表打开', 'ok');
+    appFile.value = '';
+    luaFields.hidden = true;
+    luaFields.disabled = true;
+    el('replace-app').checked = false;
+    await render();
+  } catch (err) {
+    if (installed) setMsg('安装成功，刷新列表失败。请重新打开此页查看', true);
+    else showInstallStatus(err.message, 'err');
+  } finally {
+    el('install-fields').disabled = false;
+  }
+};
+
+function renderWeatherCard(app) {
+  const card = node('section', null, 'card');
+  const map = {};
+  for (const f of app.fields) map[f.key] = f;
+  const fKey = map.api_key || { configured: false };
+  const fHost = map.api_host || { configured: false, value: '' };
+  const fRegion = map.region || { configured: false, value: '' };
+  const allConfigured = !!(fKey.configured && fHost.configured && fRegion.configured);
+
+  const head = node('h2', app.name || '天气');
+  head.append(node('span', allConfigured ? '已配置' : '待配置', 'badge' + (allConfigured ? ' ok' : '')));
+  card.append(head);
+
+  const form = node('form');
+
+  // 1. Token (API Key)
+  const wKey = node('div', null, 'field');
+  const hKey = node('div', null, 'field-head');
+  hKey.append(node('span', '1. 和风天气 API Key（Token）', 'field-label'),
+              node('span', fKey.configured ? '已配置' : '未配置', 'badge' + (fKey.configured ? ' ok' : '')));
+  const inKey = node('input');
+  inKey.type = 'password';
+  inKey.autocomplete = 'off';
+  inKey.maxLength = 128;
+  inKey.placeholder = fKey.configured ? '已保存 Token（留空沿用当前 Token，输入新值可覆盖）' : '请先输入和风天气 API Key';
+  wKey.append(hKey, inKey);
+
+  // 2. API Host with official default
+  const wHost = node('div', null, 'field');
+  const hHost = node('div', null, 'field-head');
+  hHost.append(node('span', '2. 和风天气 API Host', 'field-label'),
+               node('span', fHost.configured ? '已配置' : '默认官方地址', 'badge' + (fHost.configured ? ' ok' : '')));
+  const inHost = node('input');
+  inHost.type = 'text';
+  inHost.autocomplete = 'off';
+  inHost.maxLength = 253;
+  inHost.value = fHost.value || 'devapi.qweather.com';
+  inHost.placeholder = '例如 devapi.qweather.com 或 控制台专属 xxx.re.qweatherapi.com';
+  const chips = node('div', null, 'chips');
+  for (const preset of [
+    { label: '官方免费版 (devapi.qweather.com)', val: 'devapi.qweather.com' },
+    { label: '官方商业版 (api.qweather.com)', val: 'api.qweather.com' },
+  ]) {
+    const c = node('span', preset.label, 'chip');
+    c.onclick = () => { inHost.value = preset.val; resetTest(); };
+    chips.append(c);
+  }
+  const hostHint = node('small', '支持官方默认地址，或和风天气控制台「设置」中分配的专属 Host（*.qweatherapi.com）', 'hint');
+  wHost.append(hHost, inHost, chips, hostHint);
+
+  // 3. City
+  const wCity = node('div', null, 'field');
+  const hCity = node('div', null, 'field-head');
+  hCity.append(node('span', '3. 城市（中文名、拼音或 LocationID）', 'field-label'),
+               node('span', fRegion.configured ? '已配置' : '未配置', 'badge' + (fRegion.configured ? ' ok' : '')));
+  const inCity = node('input');
+  inCity.type = 'text';
+  inCity.autocomplete = 'off';
+  inCity.maxLength = 128;
+  inCity.value = fRegion.value || '';
+  inCity.placeholder = '例如：杭州 / Hangzhou / 101210101';
+  wCity.append(hCity, inCity);
+
+  // Test & Save controls
+  const statusBox = node('div', '请先填好 Token、API 地址与城市，点击「测试连接」通过后即可保存。', 'status-box');
+  const acts = node('div', null, 'actions');
+  const btnTest = node('button', '测试连接');
+  btnTest.type = 'button';
+  const btnSave = node('button', '保存配置', 'secondary');
+  btnSave.type = 'submit';
+  btnSave.disabled = true;
+  const btnClear = node('button', '清除全部', 'danger');
+  btnClear.type = 'button';
+  btnClear.disabled = !(fKey.configured || fHost.configured || fRegion.configured);
+  acts.append(btnTest, btnSave, btnClear);
+
+  let verified = false;
+  let verifiedSnapshot = null;
+  let inputRevision = 0;
+
+  function resetTest() {
+    ++inputRevision;
+    verified = false;
+    verifiedSnapshot = null;
+    btnSave.disabled = true;
+    btnSave.className = 'secondary';
+    statusBox.className = 'status-box';
+    statusBox.textContent = '配置已修改，请先点击「测试连接」验证通过后再保存。';
+  }
+
+  inKey.oninput = resetTest;
+  inHost.oninput = resetTest;
+  inCity.oninput = resetTest;
+
+  btnTest.onclick = async () => {
+    const keyVal = inKey.value.trim();
+    const hostVal = inHost.value.trim();
+    const cityVal = inCity.value.trim();
+    if (!keyVal && !fKey.configured) {
+      statusBox.className = 'status-box err';
+      statusBox.textContent = '✕ 请先输入和风天气 API Key（Token）';
+      inKey.focus();
+      return;
+    }
+    if (!hostVal) {
+      statusBox.className = 'status-box err';
+      statusBox.textContent = '✕ 请输入 API Host（可使用官方默认 devapi.qweather.com）';
+      inHost.focus();
+      return;
+    }
+    if (!cityVal) {
+      statusBox.className = 'status-box err';
+      statusBox.textContent = '✕ 请输入要查询的城市名称或 LocationID';
+      inCity.focus();
+      return;
+    }
+    btnTest.disabled = true;
+    btnSave.disabled = true;
+    statusBox.className = 'status-box';
+    statusBox.textContent = '正在请求手表连接和风天气测试，请稍候...';
+    setMsg('');
+    const revision = inputRevision;
+    try {
+      let res = await apiFetch('/api/weather/test', {
+        api_key: keyVal,
+        api_host: hostVal,
+        region: cityVal,
+      });
+      const deadline = Date.now() + 45000;
+      while (res.pending && revision === inputRevision) {
+        if (Date.now() >= deadline) throw new Error('连接测试超时，请重试');
+        await new Promise(resolve => setTimeout(resolve, 650));
+        res = await apiFetch('/api/weather/test?id=' + encodeURIComponent(res.id));
+      }
+      if (revision !== inputRevision) return;
+      verified = true;
+      verifiedSnapshot = { api_key: keyVal, api_host: hostVal, region: cityVal };
+      btnSave.disabled = false;
+      btnSave.className = '';
+      statusBox.className = 'status-box ok';
+      const area = res.area ? ('（' + res.area + '）') : '';
+      statusBox.textContent = '✓ 测试通过：' + (res.city || cityVal) + area + ' · ' +
+        (res.temperature || '') + ' ' + (res.condition || '') + '，现在可以点击「保存配置」';
+    } catch (e) {
+      if (revision !== inputRevision) return;
+      verified = false;
+      verifiedSnapshot = null;
+      btnSave.disabled = true;
+      btnSave.className = 'secondary';
+      statusBox.className = 'status-box err';
+      statusBox.textContent = '✕ 测试失败：' + e.message;
+    } finally {
+      btnTest.disabled = false;
+    }
+  };
+
+  form.onsubmit = async e => {
+    e.preventDefault();
+    if (!verified || !verifiedSnapshot) {
+      statusBox.className = 'status-box err';
+      statusBox.textContent = '✕ 请先点击「测试连接」并通过后再保存';
+      return;
+    }
+    btnTest.disabled = btnSave.disabled = btnClear.disabled = true;
+    try {
+      const fields = {
+        api_host: verifiedSnapshot.api_host,
+        region: verifiedSnapshot.region,
+      };
+      if (verifiedSnapshot.api_key) {
+        fields.api_key = verifiedSnapshot.api_key;
+      }
+      await apiFetch('/api/settings', { app: app.app, fields });
+      await render();
+      setMsg('天气配置已保存并生效');
+    } catch (err) {
+      setMsg(err.message, true);
+      btnTest.disabled = false;
+      btnSave.disabled = !verified;
+      btnClear.disabled = false;
+    }
+  };
+
+  btnClear.onclick = async () => {
+    if (!confirm('确认清除天气的全部配置（Token、API Host、城市）吗？')) return;
+    btnTest.disabled = btnSave.disabled = btnClear.disabled = true;
+    try {
+      await apiFetch('/api/settings', { app: app.app, fields: { api_key: '', api_host: '', region: '' } });
+      await render();
+      setMsg('已清除天气配置');
+    } catch (err) {
+      setMsg(err.message, true);
+      btnTest.disabled = false;
+      btnClear.disabled = false;
+    }
+  };
+
+  form.append(wKey, wHost, wCity, statusBox, acts);
+  card.append(form);
+  return card;
+}
+
+function renderGenericCard(app) {
+  const card = node('section', null, 'card');
+  card.append(node('h2', app.name || app.app));
+  app.fields.forEach((field, idx) => {
+    if (idx > 0) card.append(node('div', null, 'divider'));
+    const form = node('form', null, 'field');
+    const relay = field.key === 'relay_address' &&
+      (app.app === 'watch.app.espagent' || app.app === 'watch.app.espmirror');
+    const defaultPort = 18764;
+    const head = node('div', null, 'field-head');
+    head.append(
+      node('span', relay ? '电脑回传地址' : field.label, 'field-label'),
+      node('span', field.error ? '读取失败' : field.configured ? '已配置' : '未配置',
+           'badge' + (field.error ? ' err' : field.configured ? ' ok' : ''))
+    );
+    const standby = field.type === 'standby';
+    const input = node(standby ? 'select' : 'input');
+    let controls = input;
+    let port;
+    if (standby) {
+      input.setAttribute('aria-label', field.label);
+      for (const [value, label] of [['', '由应用申请'], ['sleep', '默认休眠'],
+                                   ['dimmed', '近黑屏'], ['background', '黑屏后台运行']]) {
+        const option = node('option', label);
+        option.value = value;
+        input.append(option);
+      }
+      input.value = field.value || '';
+    } else if (relay) {
+      const [ip, savedPort = defaultPort] = (field.value || '').split(':');
+      input.value = ip;
+      input.inputMode = 'decimal';
+      input.placeholder = '192.168.1.100';
+      input.pattern = '[0-9]{1,3}(\\.[0-9]{1,3}){3}';
+      input.maxLength = 15;
+      input.required = true;
+      input.autocomplete = 'off';
+      input.spellcheck = false;
+
+      port = node('input');
+      port.type = 'number';
+      port.min = '1';
+      port.max = '65535';
+      port.placeholder = defaultPort;
+      port.value = savedPort;
+
+      const ipLabel = node('label', 'IP 地址', 'field-label');
+      ipLabel.append(input);
+      const portLabel = node('label', '端口', 'field-label');
+      portLabel.append(port);
+      controls = node('div', null, 'relay-inputs');
+      controls.append(ipLabel, portLabel);
+    } else {
+      input.type = field.type === 'secret' ? 'password' : 'text';
+      input.autocomplete = 'off';
+      input.maxLength = 512;
+      input.required = true;
+      input.placeholder = field.type === 'secret'
+        ? (field.configured ? '已配置，输入新值可覆盖' : '请输入 ' + field.label)
+        : ('请输入 ' + field.label);
+      if (field.type === 'text') input.value = field.value || '';
+    }
+
+    const acts = node('div', null, 'actions');
+    const save = node('button', '保存');
+    const clear = node('button', '清除', 'secondary');
+    clear.type = 'button';
+    clear.disabled = !field.configured;
+    acts.append(save, clear);
+
+    async function change(value) {
+      save.disabled = clear.disabled = true;
+      try {
+        await apiFetch('/api/settings', { app: app.app, key: field.key, value });
+        input.value = '';
+        await render();
+        setMsg(value ? '已保存' : '已清除');
+      } catch (e) {
+        setMsg(e.message, true);
+        save.disabled = false;
+        clear.disabled = !field.configured;
+      }
+    }
+    form.onsubmit = e => {
+      e.preventDefault();
+      const number = port?.value ? port.valueAsNumber : defaultPort;
+      change(number === defaultPort ? input.value : input.value + ':' + number);
+    };
+    clear.onclick = () => { if (confirm('清除 ' + (relay ? '电脑回传地址' : field.label) + '？')) change(''); };
+    form.append(head, controls, acts);
+    if (relay) form.append(node('span', '下次启动服务时生效', 'hint'));
+    card.append(form);
+  });
+  return card;
+}
+
+async function render() {
+  const { apps: list, installed } = await apiFetch('/api/settings');
+  apps.replaceChildren();
+  el('installed').replaceChildren();
+  for (const app of installed) {
+    const item = node('li');
+    const label = node('span', app.name);
+    label.title = app.id;
+    item.append(label, node('span', app.version, 'app-version'));
+    el('installed').append(item);
+  }
+  el('pair').hidden = true;
+  el('management').hidden = false;
+  for (const app of list) {
+    apps.append(app.app === 'watch.app.weather' ? renderWeatherCard(app) : renderGenericCard(app));
+  }
+  if (!list.length) apps.append(node('p', '当前没有应用声明配置项', 'hint'));
+}
+
+el('pair').onsubmit = async e => {
+  e.preventDefault();
+  code = el('code').value;
+  el('code').value = '';
+  setMsg('');
+  try {
+    await render();
+  } catch (err) {
+    setMsg(err.message, true);
+  }
+};
+</script>
+</body>
+</html>

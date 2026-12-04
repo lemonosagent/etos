@@ -1,0 +1,13 @@
+{
+  "package": {
+    "id": "watch.app.calculator",
+    "name": {"en": "Calculator", "zh-CN": "计算器"},
+    "version": "1.1.1",
+    "systems": ["core"]
+  },
+  "runtime": {"type": "Lua", "entry": "app/app.lua", "resource_dir": "res", "launcher_icon": "res/launcher.png"},
+  "services": [
+    {"name": "WatchUI", "version": "1.0.2"},
+    {"name": "WatchSystem", "version": "1.0.0"}
+  ]
+}

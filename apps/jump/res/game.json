@@ -1,0 +1,123 @@
+{
+  "version": "0.1.0",
+  "assets": [
+    {
+      "type": "imageSet",
+      "images": [
+        {"id": "deck_wide", "src": "art/deck_wide.bin", "width": 186, "height": 124},
+        {"id": "deck_mid", "src": "art/deck_mid.bin", "width": 186, "height": 124},
+        {"id": "deck_small", "src": "art/deck_small.bin", "width": 186, "height": 124},
+        {"id": "target_wide", "src": "art/target_wide.bin", "width": 186, "height": 124},
+        {"id": "target_mid", "src": "art/target_mid.bin", "width": 186, "height": 124},
+        {"id": "target_small", "src": "art/target_small.bin", "width": 186, "height": 124},
+        {"id": "hopper", "src": "art/hopper.bin", "width": 46, "height": 64},
+        {"id": "shadow", "src": "art/shadow.bin", "width": 40, "height": 15},
+        {"id": "zh_best", "src": "zh/best.bin", "width": 40, "height": 22},
+        {"id": "zh_ready", "src": "zh/ready.bin", "width": 154, "height": 22},
+        {"id": "zh_charging", "src": "zh/charging.bin", "width": 80, "height": 22},
+        {"id": "zh_retry", "src": "zh/retry.bin", "width": 80, "height": 22},
+        {"id": "zh_short", "src": "zh/short.bin", "width": 60, "height": 22},
+        {"id": "zh_far", "src": "zh/far.bin", "width": 60, "height": 22}
+      ]
+    },
+    {
+      "type": "viewScreen", "id": "orbit",
+      "style": {"bgColor": "#000000", "padding": "0dp", "borderWidth": "0dp"},
+      "commonProps": {"clickable": true, "scrollable": false, "pressLock": true},
+      "events": [
+        {"type": "pressed", "action": "press"},
+        {"type": "released", "action": "release"},
+        {"type": "pressLost", "action": "cancel"}
+      ],
+      "children": [
+        {
+          "type": "container", "id": "backdrop",
+          "style": {"bgColor": "#E0EFE8", "radius": "233dp", "padding": "0dp", "borderWidth": "0dp"},
+          "commonProps": {"clickable": false, "scrollable": false},
+          "placement": {"mode": "absolute", "x": "0dp", "y": "0dp", "width": "466dp", "height": "466dp"}
+        },
+        {
+          "type": "container", "id": "world",
+          "style": {"padding": "0dp", "borderWidth": "0dp"},
+          "commonProps": {"clickable": false, "scrollable": false},
+          "placement": {"mode": "absolute", "x": "0dp", "y": "0dp", "width": "466dp", "height": "374dp"},
+          "children": [
+            {
+              "type": "image", "id": "deck", "imageProps": {"src": "${image.deck_wide}"},
+              "commonProps": {"clickable": false},
+              "placement": {"mode": "absolute", "x": "33dp", "y": "244dp", "width": "186dp", "height": "124dp"},
+              "bindings": {"placement.x": "left", "placement.y": "top", "imageProps.src": "image"}
+            },
+            {
+              "type": "image", "id": "target", "imageProps": {"src": "${image.target_mid}"},
+              "commonProps": {"clickable": false},
+              "placement": {"mode": "absolute", "x": "205dp", "y": "181dp", "width": "186dp", "height": "124dp"},
+              "bindings": {"placement.x": "left", "imageProps.src": "image"}
+            },
+            {
+              "type": "image", "id": "shadow", "imageProps": {"src": "${image.shadow}"},
+              "commonProps": {"clickable": false},
+              "placement": {"mode": "absolute", "x": "121dp", "y": "271dp", "width": "40dp", "height": "15dp"},
+              "bindings": {"placement.x": "left", "placement.y": "top", "style.imageOpacity": "alpha"}
+            },
+            {
+              "type": "image", "id": "hopper", "imageProps": {"src": "${image.hopper}", "innerAlign": "stretch"},
+              "commonProps": {"clickable": false},
+              "placement": {"mode": "absolute", "x": "118dp", "y": "221dp", "width": "46dp", "height": "64dp"},
+              "bindings": {"placement.x": "left", "placement.y": "top", "placement.width": "width", "placement.height": "height"}
+            }
+          ]
+        },
+        {
+          "type": "label", "id": "score", "labelProps": {"text": ""},
+          "style": {"textColor": "#203C32", "fontSize": "48sp", "textAlign": "center"},
+          "placement": {"mode": "absolute", "x": "113dp", "y": "38dp", "width": "240dp", "height": "60dp"},
+          "bindings": {"labelProps.text": "text"}
+        },
+        {
+          "type": "label", "id": "best_label", "labelProps": {"text": ""},
+          "style": {"textColor": "#406456", "fontSize": "20sp", "textAlign": "right"},
+          "placement": {"mode": "absolute", "x": "164dp", "y": "104dp", "width": "79dp", "height": "29dp"},
+          "bindings": {"labelProps.text": "text"}
+        },
+        {
+          "type": "image", "id": "best_label_zh", "commonProps": {"clickable": false},
+          "placement": {"mode": "absolute", "x": "203dp", "y": "104dp", "width": "40dp", "height": "22dp"},
+          "bindings": {"imageProps.src": "image"}
+        },
+        {
+          "type": "label", "id": "best", "labelProps": {"text": ""},
+          "style": {"textColor": "#406456", "fontSize": "20sp"},
+          "placement": {"mode": "absolute", "x": "252dp", "y": "103dp", "width": "85dp", "height": "28dp"},
+          "bindings": {"labelProps.text": "text"}
+        },
+        {
+          "type": "label", "id": "caption", "labelProps": {"text": ""},
+          "style": {"textColor": "#3C5E51", "fontSize": "20sp", "textAlign": "center"},
+          "commonProps": {"hidden": true},
+          "placement": {"mode": "absolute", "x": "88dp", "y": "399dp", "width": "290dp", "height": "31dp"},
+          "bindings": {"labelProps.text": "text", "commonProps.hidden": "hidden"}
+        },
+        {
+          "type": "image", "id": "caption_zh", "imageProps": {"innerAlign": "center"},
+          "commonProps": {"clickable": false, "hidden": true},
+          "placement": {"mode": "absolute", "x": "143dp", "y": "399dp", "width": "180dp", "height": "22dp"},
+          "bindings": {"imageProps.src": "image", "commonProps.hidden": "hidden"}
+        },
+        {
+          "type": "label", "id": "notice", "labelProps": {"text": ""},
+          "style": {"textColor": "#834641", "fontSize": "20sp", "textAlign": "center"},
+          "commonProps": {"hidden": true},
+          "placement": {"mode": "absolute", "x": "113dp", "y": "367dp", "width": "240dp", "height": "29dp"},
+          "bindings": {"labelProps.text": "text", "commonProps.hidden": "hidden"}
+        },
+        {
+          "type": "image", "id": "notice_zh", "commonProps": {"clickable": false, "hidden": true},
+          "placement": {"mode": "absolute", "x": "203dp", "y": "367dp", "width": "60dp", "height": "22dp"},
+          "bindings": {"imageProps.src": "image", "commonProps.hidden": "hidden"}
+        }
+      ]
+    },
+    {"type": "screenFlow", "id": "main", "screens": ["orbit"], "initial": "orbit"}
+  ]
+}

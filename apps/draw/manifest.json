@@ -1,0 +1,12 @@
+{
+  "package": {
+    "id": "watch.app.draw",
+    "name": {"en": "DrawPanel", "zh-CN": "画板"},
+    "version": "1.0.1",
+    "systems": ["core"]
+  },
+  "runtime": {"type": "Lua", "entry": "app/app.lua", "resource_dir": "res", "launcher_icon": "res/launcher.png"},
+  "services": [
+    {"name": "WatchUI", "version": "1.0.3"}
+  ]
+}

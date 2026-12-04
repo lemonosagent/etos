@@ -1,0 +1,15 @@
+{
+  "package": {
+    "id": "watch.app.photos",
+    "name": {"en": "Photos", "zh-CN": "图片"},
+    "version": "1.0.1",
+    "systems": ["core"]
+  },
+  "runtime": {"type": "Lua", "entry": "app/app.lua", "resource_dir": "res"},
+  "standby_faces": ["photo_pure", "photo"],
+  "services": [
+    {"name": "WatchUI", "version": "1.0.5"},
+    {"name": "WatchFiles", "version": "1.1.1"},
+    {"name": "WatchSystem", "version": "1.0.8"}
+  ]
+}

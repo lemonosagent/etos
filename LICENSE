@@ -1,0 +1,83 @@
+ETOS 非商业测试许可 1.0
+ETOS Noncommercial Testing License 1.0
+
+Copyright (c) 2026 the respective ETOS copyright holders.
+
+简体中文
+
+1. 适用范围
+
+   本许可适用于 ETOS 权利人有权授权并以本许可提供的原创代码、文档和素材
+   （下称“授权材料”）。第三方组件、依赖、素材和商标适用各自的权利与条款。
+   依第三方许可获得的权利独立于本许可。
+
+2. 允许用途
+
+   在遵守本许可的前提下，权利人授予你全球范围内、免许可费、非独占的权限，
+   仅为非商业学习、开发、评估或测试而查阅、复制、编译、运行、修改和分发
+   授权材料。该权限也适用于为上述目的制作和分享修改版本。
+
+3. 商业与生产使用
+
+   禁止将授权材料用于商业目的或在生产环境使用。商业目的包括为取得商业利益
+   或报酬而使用、销售或许可授权材料或修改版本，将其纳入商业产品，提供收费
+   服务，以及为商业产品或服务进行内部评估或测试。超出本许可范围的使用须
+   另行取得相关权利人的书面授权。权利人保留本许可未明确授予的权利。
+
+4. 分发条件
+
+   分发授权材料或含有授权材料的修改版本时，须保留原有版权声明，附上本许可
+   全文，并清楚标注所作的修改。分发时，授权材料继续适用本许可。
+
+5. 免责声明
+
+   在适用法律允许的范围内，授权材料按现状提供，无任何明示或默示保证。权利人
+   对因授权材料或其使用产生的索赔、损害或其他责任不承担责任。
+
+本许可的中英文版本如有歧义，以中文版本为准。
+
+
+English
+
+1. Scope
+
+   This license applies to original ETOS code, documentation, and assets
+   that the respective rights holders are entitled to license and make
+   available under these terms (the "Covered Material"). Third-party
+   components, dependencies, assets, and trademarks are governed by their
+   own rights and terms. Rights granted under third-party licenses are
+   independent of this license.
+
+2. Permitted purposes
+
+   Subject to these terms, the rights holders grant you a worldwide,
+   royalty-free, non-exclusive copyright license to inspect, copy, build,
+   run, modify, and distribute the Covered Material solely for noncommercial
+   learning, development, evaluation, or testing. This grant also permits
+   creating and sharing modified versions for those purposes.
+
+3. Commercial and production use
+
+   Commercial and production use of the Covered Material are prohibited.
+   Commercial use includes use, sale, or licensing for commercial advantage
+   or compensation, integration into a commercial product, provision of paid
+   services, and internal evaluation or testing for a commercial product or
+   service. Uses outside this license require separate written authorization
+   from the relevant rights holders. All rights not expressly granted are
+   reserved.
+
+4. Redistribution conditions
+
+   When distributing the Covered Material or a modified version containing
+   it, keep the original copyright notices, include this license in full,
+   and clearly identify your changes. The Covered Material remains subject
+   to this license when redistributed.
+
+5. Disclaimer
+
+   To the extent permitted by applicable law, the Covered Material is
+   provided as is, without any express or implied warranty. The rights
+   holders are not liable for any claim, damages, or other liability arising
+   from the Covered Material or its use.
+
+The Chinese version controls if the two versions differ in meaning.

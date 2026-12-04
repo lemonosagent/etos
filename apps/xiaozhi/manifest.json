@@ -1,0 +1,15 @@
+{
+  "package": {
+    "id": "watch.app.xiaozhi",
+    "name": {"en":"ET Assistant","zh-CN":"ET助手"},
+    "version": "1.0.9",
+    "systems": ["core"]
+  },
+  "runtime": {"type":"Lua","entry":"app/app.lua","resource_dir":"res", "launcher_icon": "res/launcher.png"},
+  "services": [
+    {"name":"WatchXiaozhi","version":"1.0.4"},
+    {"name":"WatchUI","version":"1.0.6"},
+    {"name":"WatchSystem","version":"1.0.8"},
+    {"name":"WatchHardware","version":"1.0.1"}
+  ]
+}

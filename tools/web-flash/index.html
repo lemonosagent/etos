@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>ETOS 网页刷机</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="./style.css">
+    <script type="module" src="./flash.mjs"></script>
+</head>
+<body>
+    <main>
+        <header class="page-heading">
+            <p class="brand">ETOS</p>
+            <h1>网页刷机</h1>
+            <p>通过 USB 更新手表系统。手表自动选择 A/B 槽，保留设置、应用和照片。</p>
+        </header>
+
+        <div class="setup">
+            <section class="panel" aria-labelledby="device-heading">
+                <h2 id="device-heading">手表连接</h2>
+                <p class="hint">插入 USB 数据线。连接时，手表会进入救援模式。</p>
+                <button id="connect" type="button" disabled>连接手表</button>
+                <dl class="slots" id="slots" hidden>
+                    <div>
+                        <dt>A 槽 <span id="selected-a" class="selected" hidden>已选中</span></dt>
+                        <dd id="slot-a"></dd>
+                        <dd id="name-editor-a" hidden>
+                            <form id="rename-a" class="slot-name">
+                                <input id="name-a" type="text" maxlength="24" aria-label="A 槽镜像名称" placeholder="镜像名称" autocomplete="off">
+                                <button type="submit">保存</button>
+                            </form>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>B 槽 <span id="selected-b" class="selected" hidden>已选中</span></dt>
+                        <dd id="slot-b"></dd>
+                        <dd id="name-editor-b" hidden>
+                            <form id="rename-b" class="slot-name">
+                                <input id="name-b" type="text" maxlength="24" aria-label="B 槽镜像名称" placeholder="镜像名称" autocomplete="off">
+                                <button type="submit">保存</button>
+                            </form>
+                        </dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section class="panel" aria-labelledby="image-heading">
+                <h2 id="image-heading"><label for="firmware">固件文件</label></h2>
+                <p class="hint" id="file-hint">选择构建生成的 <code>watch.bin</code>，最多 6 MiB。</p>
+                <input id="firmware" type="file" accept=".bin,application/octet-stream" aria-describedby="file-hint file-info" disabled>
+                <p id="file-info" class="file-info" aria-live="polite"></p>
+            </section>
+        </div>
+
+        <section class="panel update" aria-labelledby="update-heading">
+            <h2 id="update-heading">系统更新</h2>
+            <div id="status" class="status" role="status" aria-atomic="true">
+                <strong id="status-title">等待连接</strong>
+                <p id="status-detail">请使用桌面版 Chrome 或 Edge 打开此页面。</p>
+            </div>
+            <div class="meter">
+                <progress id="progress" max="100" value="0" aria-label="固件传输进度"></progress>
+                <span id="percentage" aria-hidden="true">0%</span>
+            </div>
+            <button id="flash" class="primary" type="button" disabled>开始更新</button>
+        </section>
+
+        <details>
+            <summary>连接不上手表</summary>
+            <p>关闭串口监视器、ESPMirror 或其他占用 USB 串口的工具。也可以重启手表，在开机时按住屏幕中央，看到救援页面后再连接。</p>
+            <p>如果当前地址无法访问串口，请从 <code>localhost</code> 或 HTTPS 页面打开。</p>
+        </details>
+    </main>
+</body>
+</html>

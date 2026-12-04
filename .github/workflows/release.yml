@@ -1,0 +1,60 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: etos-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref_type == 'tag' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish the next numeric version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            version=${GITHUB_REF#refs/tags/}
+            if [[ ! "$version" =~ ^[1-9][0-9]*\.(0|[1-9][0-9]*)$ ]]; then
+              echo "Expected a numeric MAJOR.MINOR tag."
+              exit 1
+            fi
+            target=(--verify-tag)
+          else
+            numeric_tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/tags?per_page=100" \
+              --jq '.[] | select(.name | test("^[1-9][0-9]*[.](0|[1-9][0-9]*)$")) | [.name, .commit.sha] | @tsv')
+            latest_tag=$(printf '%s\n' "$numeric_tags" | sort -V | tail -n 1)
+            read -r latest_version latest_commit <<< "$latest_tag"
+
+            if [[ -z "$latest_version" ]]; then
+              version=1.0
+            elif [[ "$latest_commit" == "$GITHUB_SHA" ]]; then
+              version=$latest_version
+            else
+              IFS=. read -r major minor <<< "$latest_version"
+              version="$major.$((minor + 1))"
+            fi
+            target=(--target "$GITHUB_SHA")
+          fi
+
+          if draft=$(gh release view "$version" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null); then
+            if [[ "$draft" == true ]]; then
+              echo "A draft release already exists for $version. Review it in GitHub Releases."
+              exit 1
+            fi
+            echo "Release $version is already published."
+            exit 0
+          fi
+
+          gh release create "$version" --repo "$GITHUB_REPOSITORY" \
+            "${target[@]}" --title "$version" --generate-notes --fail-on-no-commits

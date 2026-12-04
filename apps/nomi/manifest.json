@@ -1,0 +1,46 @@
+{
+  "package": {
+    "id": "watch.app.nomi",
+    "name": {
+      "en": "ET Assistant",
+      "zh-CN": "ET助手"
+    },
+    "version": "1.0.9",
+    "systems": [
+      "core"
+    ]
+  },
+  "runtime": {
+    "type": "Lua",
+    "entry": "app/app.lua",
+    "resource_dir": "res",
+    "launcher_icon": "res/launcher.png"
+  },
+  "settings": {
+    "fields": [
+      {
+        "key": "deepseek_token",
+        "label": "DeepSeek API Token",
+        "type": "secret"
+      }
+    ]
+  },
+  "services": [
+    {
+      "name": "WatchClock",
+      "version": "1.0.0"
+    },
+    {
+      "name": "WatchHardware",
+      "version": "1.0.1"
+    },
+    {
+      "name": "WatchSystem",
+      "version": "1.0.8"
+    },
+    {
+      "name": "WatchUI",
+      "version": "1.0.6"
+    }
+  ]
+}

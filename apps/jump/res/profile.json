@@ -1,0 +1,5 @@
+{
+  "icon_id": "play:accent",
+  "root": "game.json",
+  "screen_flows": [{"screen_flow": "main", "layer": "AppDefault"}]
+}

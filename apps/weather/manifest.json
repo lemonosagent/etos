@@ -1,0 +1,22 @@
+{
+  "package": {
+    "id": "watch.app.weather",
+    "name": {"en": "Weather", "zh-CN": "天气"},
+    "version": "1.2.7",
+    "systems": ["core"]
+  },
+  "runtime": {"type": "Lua", "entry": "app/app.lua", "resource_dir": "res", "launcher_icon": "res/launcher.png"},
+  "standby_faces": ["weather_split", "time_weather", "weather"],
+  "settings": {
+    "fields": [
+      {"key": "region", "label": "地区（城市名、拼音或 LocationID）", "type": "text"},
+      {"key": "api_host", "label": "和风天气 API Host（控制台 → 设置）", "type": "text"},
+      {"key": "api_key", "label": "和风天气 API Key", "type": "secret"}
+    ]
+  },
+  "services": [
+    {"name": "WatchWeather", "version": "1.0.1"},
+    {"name": "WatchSystem", "version": "1.0.8"},
+    {"name": "WatchUI", "version": "1.0.5"}
+  ]
+}

@@ -1,0 +1,16 @@
+menu "ETOS firmware features"
+
+    config WATCH_FEATURE_XIAOZHI
+        bool "Xiaozhi voice assistant"
+        default y
+        help
+            Include the Xiaozhi service, Opus codec, MQTT and WebSocket clients.
+
+    config WATCH_FEATURE_WEATHER
+        bool "QWeather service"
+        default y
+        help
+            Include weather requests and the WatchWeather service. Disabled
+            builds leave clock weather data empty and reject weather API tests.
+
+endmenu

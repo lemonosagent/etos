@@ -1,0 +1,14 @@
+{
+  "package": {
+    "id": "watch.app.level",
+    "name": {"en": "Level", "zh-CN": "水平仪"},
+    "version": "1.1.1",
+    "systems": ["core"]
+  },
+  "runtime": {"type": "Lua", "entry": "app/app.lua", "resource_dir": "res", "launcher_icon": "res/launcher.png"},
+  "services": [
+    {"name": "WatchHardware", "version": "1.0.0"},
+    {"name": "WatchSystem", "version": "1.0.0"},
+    {"name": "WatchUI", "version": "1.0.3"}
+  ]
+}

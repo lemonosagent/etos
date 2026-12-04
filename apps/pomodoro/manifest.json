@@ -1,0 +1,14 @@
+{
+  "package": {
+    "id": "watch.app.pomodoro",
+    "name": {"en": "Pomodoro", "zh-CN": "番茄钟"},
+    "version": "1.2.4",
+    "systems": ["core"]
+  },
+  "runtime": {"type": "Lua", "entry": "app/app.lua", "resource_dir": "res", "launcher_icon": "res/launcher.png"},
+  "services": [
+    {"name": "WatchClock", "version": "1.0.0"},
+    {"name": "WatchSystem", "version": "1.0.4"},
+    {"name": "WatchUI", "version": "1.0.2"}
+  ]
+}

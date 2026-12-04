@@ -1,0 +1,19 @@
+{
+  "package": {
+    "id": "watch.app.jump",
+    "name": {"en": "Orbit Hop", "zh-CN": "星轨跳跳"},
+    "version": "1.2.2",
+    "systems": ["core"]
+  },
+  "runtime": {
+    "type": "Lua",
+    "entry": "app/app.lua",
+    "resource_dir": "res",
+    "launcher_icon": "res/launcher.png",
+    "launch_memory": "high"
+  },
+  "services": [
+    {"name": "WatchClock", "version": "1.0.0"},
+    {"name": "WatchSystem", "version": "1.0.4"}
+  ]
+}

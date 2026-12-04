@@ -1,0 +1,13 @@
+{
+  "package": {
+    "id": "watch.app.crosshair",
+    "name": {"en": "Crosshair", "zh-CN": "十字准星"},
+    "version": "1.0.1",
+    "systems": ["core"]
+  },
+  "runtime": {"type": "Lua", "entry": "app/app.lua", "resource_dir": "res", "launcher_icon": "res/launcher.png"},
+  "services": [
+    {"name": "WatchSystem", "version": "1.0.0"},
+    {"name": "WatchUI", "version": "1.0.3"}
+  ]
+}
